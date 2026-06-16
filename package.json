@@ -23,9 +23,9 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "test:build": "detox build --configuration android.emu.debug",
-    "test:build:ci": "detox build --configuration android.ci.debug",
+    "test:build:ci": "detox build --configuration android.ci.release",
     "test:run": "detox test --configuration android.emu.debug",
-    "test:run:ci": "detox test --configuration android.ci.debug",
+    "test:run:ci": "detox test --configuration android.ci.release",
     "test": "npm run test:build && npm run test:run",
     "test:ci": "npm run test:build:ci && npm run test:run:ci"
   },
