@@ -3,20 +3,31 @@
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
+    "@ethersphere/bee-js": "^12.2.2",
     "expo": "~56.0.12",
     "expo-status-bar": "~56.0.4",
     "react": "19.2.3",
     "react-native": "0.85.3"
   },
   "devDependencies": {
+    "@types/jest": "^30.0.0",
     "@types/react": "~19.2.2",
+    "detox": "^20.51.3",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.4.11",
     "typescript": "~6.0.3"
   },
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web"
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "web": "expo start --web",
+    "test:build": "detox build --configuration android.emu.debug",
+    "test:build:ci": "detox build --configuration android.ci.debug",
+    "test:run": "detox test --configuration android.emu.debug",
+    "test:run:ci": "detox test --configuration android.ci.debug",
+    "test": "npm run test:build && npm run test:run",
+    "test:ci": "npm run test:build:ci && npm run test:run:ci"
   },
   "private": true
 }
