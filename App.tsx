@@ -13,6 +13,8 @@ async function getUsableBatchId(bee: Bee): Promise<string> {
   return usable.batchID.toString();
 }
 
+const SENTINEL = 'BEE_JS_TEST:';
+
 async function runTests(bee: Bee): Promise<TestResult[]> {
   const results: TestResult[] = [];
 
@@ -20,8 +22,11 @@ async function runTests(bee: Bee): Promise<TestResult[]> {
     try {
       await fn();
       results.push({ name, passed: true });
+      console.log(`${SENTINEL} PASS: ${name}`);
     } catch (e) {
-      results.push({ name, passed: false, error: String(e) });
+      const error = String(e);
+      results.push({ name, passed: false, error });
+      console.log(`${SENTINEL} FAIL: ${name}: ${error}`);
     }
   };
 
@@ -63,10 +68,17 @@ export default function App() {
       .then(r => {
         setResults(r);
         setStatus('done');
+        const passed = r.filter(x => x.passed).length;
+        const failed = r.filter(x => !x.passed).length;
+        console.log(`${SENTINEL} SUMMARY: ${passed} passed, ${failed} failed`);
+        console.log(`${SENTINEL} DONE`);
       })
       .catch(e => {
-        setInitError(String(e));
+        const error = String(e);
+        setInitError(error);
         setStatus('error');
+        console.log(`${SENTINEL} ERROR: ${error}`);
+        console.log(`${SENTINEL} DONE`);
       });
   }, []);
 
