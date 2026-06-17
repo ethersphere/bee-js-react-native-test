@@ -29,10 +29,17 @@ console.log('Clearing logcat...');
 runOrFail('adb', ['logcat', '-c']);
 
 console.log(`Launching ${ACTIVITY}...`);
-runOrFail('adb', ['shell', 'am', 'start', '-n', ACTIVITY]);
+runOrFail('adb', ['shell', 'am', 'start', '-W', '-n', ACTIVITY]);
 
 console.log(`Tailing logcat for "${PREFIX}" sentinels (timeout ${TIMEOUT_MS}ms)...\n`);
-const logcat = spawn('adb', ['logcat', '-T', '1']);
+const logcat = spawn('adb', ['logcat', '-T', '1', '-v', 'time']);
+
+const RING_SIZE = 4000;
+const ring = [];
+function remember(line) {
+  ring.push(line);
+  if (ring.length > RING_SIZE) ring.shift();
+}
 
 let timedOut = false;
 const timer = setTimeout(() => {
@@ -40,7 +47,7 @@ const timer = setTimeout(() => {
   logcat.kill();
 }, TIMEOUT_MS);
 
-let exitCode = 1; // pessimistic default — only PASS path flips this
+let exitCode = 1;
 let buffer = '';
 
 logcat.stdout.on('data', chunk => {
@@ -49,6 +56,7 @@ logcat.stdout.on('data', chunk => {
   while ((nl = buffer.indexOf('\n')) !== -1) {
     const line = buffer.slice(0, nl);
     buffer = buffer.slice(nl + 1);
+    remember(line);
     const idx = line.indexOf(PREFIX);
     if (idx < 0) continue;
     const payload = line.slice(idx + PREFIX.length).trim();
@@ -66,8 +74,12 @@ logcat.stdout.on('data', chunk => {
 logcat.on('close', () => {
   if (timedOut) {
     console.error(`\nTimeout after ${TIMEOUT_MS}ms — no DONE sentinel seen.`);
-    console.error('Recent logcat:');
-    spawnSync('adb', ['logcat', '-d', '-t', '300'], { stdio: 'inherit' });
+    console.error(`Captured logcat since launch (last ${ring.length} lines):`);
+    console.error('────────────────────────────────────────');
+    for (const line of ring) console.error(line);
+    console.error('────────────────────────────────────────');
+    console.error(`Process state for ${APP_ID}:`);
+    spawnSync('adb', ['shell', `pidof ${APP_ID} || echo '(not running)'`], { stdio: 'inherit' });
     process.exit(2);
   }
   process.exit(exitCode);
