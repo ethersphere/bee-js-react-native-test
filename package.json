@@ -20,8 +20,6 @@
     "web": "expo start --web",
     "test:build": "cd android && ./gradlew assembleDebug",
     "test:run": "node scripts/run-android-test.mjs",
-    "test:build:ci": "npm run test:build",
-    "test:run:ci": "npm run test:run",
     "test": "npm run test:build && npm run test:run"
   },
   "private": true
