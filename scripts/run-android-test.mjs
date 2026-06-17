@@ -34,6 +34,15 @@ runOrFail('adb', ['shell', 'am', 'start', '-W', '-n', ACTIVITY]);
 console.log(`Tailing logcat for "${PREFIX}" sentinels (timeout ${TIMEOUT_MS}ms)...\n`);
 const logcat = spawn('adb', ['logcat', '-T', '1', '-v', 'time']);
 
+// Liveness probes: if pidof returns empty, the app crashed during startup.
+for (const delay of [3000, 8000, 15000]) {
+  setTimeout(() => {
+    const r = spawnSync('adb', ['shell', `pidof ${APP_ID} || echo NOPID`], { encoding: 'utf8' });
+    const out = (r.stdout || '').trim();
+    console.log(`[liveness +${delay}ms] pidof: ${out}`);
+  }, delay);
+}
+
 const RING_SIZE = 4000;
 const ring = [];
 function remember(line) {
