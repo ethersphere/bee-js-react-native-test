@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
-    "@ethersphere/bee-js": "^12.2.2",
+    "@ethersphere/bee-js": "npm:@upcoming/bee-js@^12.2.6",
     "expo": "~56.0.12",
     "expo-status-bar": "~56.0.4",
     "react": "19.2.3",
@@ -20,6 +20,8 @@
     "web": "expo start --web",
     "test:build": "cd android && ./gradlew assembleDebug",
     "test:run": "node scripts/run-android-test.mjs",
+    "test:probe": "node scripts/probe-metro-bundle.mjs",
+    "test:probe-resolution": "node scripts/probe-metro-resolution.mjs --exec",
     "test": "npm run test:build && npm run test:run"
   },
   "private": true
